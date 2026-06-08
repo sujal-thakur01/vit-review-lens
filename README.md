@@ -1,114 +1,96 @@
-# VIT Review Lens 🔍
+# VIT Review Lens 🎓
 
-A Chrome extension that performs **real-time sentiment analysis** on college reviews across the web, with special tagging for VIT (Vishwakarma Institute of Technology) mentions.
+A Chrome Extension that performs real-time sentiment analysis 
+on college reviews across Google Maps, Shiksha, Quora, 
+Collegedunia, and Careers360.
+
+Built as a Machine Learning & Deep Learning project at 
+Vishwakarma Institute of Technology, Pune.
+
+---
+
+## Features
+
+- **Sentiment Badge** — Positive / Negative / Mixed on every review
+- **Mood Flow** — Sentence-level chunk analysis
+- **Aspect Tags** — Faculty / Placements / Infrastructure / Fees / Campus Life
+- **Fake Review Detector** — Flags rating-text mismatches
+- **Verified Attendee** — Detects first-person reviews
+- **Reputation Dashboard** — Page-level sentiment summary
 
 ---
 
 ## Project Structure
-
-```
 vit-review-lens/
-├── manifest.json        Manifest V3 — permissions, host rules, content scripts
-├── content.js           Injected script — detects reviews, calls API, injects badges
-├── background.js        Service worker — install defaults, message routing
-├── popup.html           Extension popup UI
-├── popup.js             Popup logic — toggle, site status, backend health
-├── popup.css            Popup dark-theme styles
-├── styles.css           Badge styles injected into supported pages
-├── icons/               Extension icons (16px, 48px, 128px)
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
+├── content.js        # DOM scraping, badge injection, dashboard
+├── background.js     # Service worker, routes API calls
+├── manifest.json     # Chrome Extension config (Manifest V3)
+├── popup.html/js/css # Extension popup UI
+├── styles.css        # Badge and dashboard styling
 └── backend/
-    ├── app.py           Flask API stub — /predict & /health endpoints
-    └── requirements.txt
-```
+├── app.py        # Flask API with inference pipeline
+├── model.py      # BiLSTM architecture + predict function
+├── train.py      # Training script (SST-2 dataset)
+└── requirements.txt
 
 ---
 
-## Supported Sites
+## Setup Instructions
 
-| Site | Selectors used |
-|---|---|
-| reddit.com | `[data-testid='comment']`, `shreddit-comment` |
-| linkedin.com | `.review-card`, `.feed-shared-update-v2` |
-| google.com/maps | `.jftiEf`, `[data-review-id]` |
-| shiksha.com | `.review-section`, `.reviewCard` |
-| collegedunia.com | `.review_box`, `.reviewCard` |
-| careers360.com | `.review-card`, `.reviewBlock` |
-
----
-
-## Badge Colours
-
-| Sentiment | Colour |
-|---|---|
-| Positive | 🟢 Green |
-| Negative | 🔴 Red |
-| Mixed | 🟠 Orange |
-| Unavailable | ⚪ Grey |
-
----
-
-## API Contract
-
-### `POST /predict`
-```json
-// Request
-{ "text": "Great college, amazing faculty" }
-
-// Response
-{
-  "label":      "Positive",
-  "confidence": 0.91,
-  "opinion":    "This review highlights strong faculty and campus experience."
-}
-```
-
-### `GET /health`
-```json
-{ "status": "ok" }
-```
-
----
-
-## How to Load the Extension
-
-1. Open Chrome → `chrome://extensions`
-2. Enable **Developer mode** (top-right toggle)
-3. Click **"Load unpacked"**
-4. Select the `vit-review-lens/` folder
-5. The extension icon appears in the toolbar
-
----
-
-## How to Run the Backend
+### 1. Train the Model
 
 ```bash
 cd backend
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-python app.py
-# Flask runs on http://localhost:5000
+python train.py
 ```
 
-**Plug your existing model** into `app.py` inside the `predict()` function — replace the placeholder with your model's inference call.
+This will generate:
+- `best_model.pth` — best checkpoint (epoch 8, 84.63% accuracy)
+- `model.pth` — final epoch model
+- `vocab.pkl` — vocabulary file
+
+Training takes ~15 minutes on Apple M-series GPU (MPS).
+
+### 2. Start the Flask Server
+
+```bash
+cd backend
+source venv/bin/activate
+python app.py
+```
+
+Server runs at `http://127.0.0.1:5000`
+
+### 3. Load the Chrome Extension
+
+1. Open Chrome → `chrome://extensions`
+2. Enable **Developer mode** (top right)
+3. Click **Load unpacked**
+4. Select the `vit-review-lens/` folder (root, not backend)
 
 ---
 
-## VIT Detection Keywords
+## Model Details
 
-Reviews are tagged with 🎓 **VIT Review** if the text contains:
-- `vit`
-- `vishwakarma`
-- `bibwewadi`
-- `vit pune`
+| Metric | Value |
+|--------|-------|
+| Architecture | BiLSTM (2 layers, hidden=256, bidirectional) |
+| Dataset | SST-2 (Stanford Sentiment Treebank) |
+| Training samples | 67,349 |
+| Validation accuracy | 84.63% |
+| F1 Score | 85.04% |
+| Parameters | 4,330,114 |
 
 ---
 
-## Notes
+## Tech Stack
 
-- Uses **MutationObserver** to handle dynamically loaded reviews (Reddit, LinkedIn infinite scroll)
-- Uses `data-vrl-done="true"` attribute to prevent re-processing
-- Gracefully shows **"Analysis unavailable"** badge if the backend is offline
-- Toggle state persisted via `chrome.storage.local`
-- Zero external JS dependencies — vanilla JS only
+- **ML Model** — PyTorch BiLSTM
+- **Backend** — Flask + flask-cors
+- **Frontend** — Vanilla JS, Chrome Manifest V3
+- **Dataset** — HuggingFace SST-2 (glue/sst2)
+
+---
