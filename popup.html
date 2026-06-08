@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIT Review Lens</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  
+  <header class="popup-header">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      <div>
+        <h1 class="popup-title">VIT Review Lens</h1>
+        <p class="popup-subtitle">Sentiment Analysis for College Reviews</p>
+      </div>
+    </div>
+  </header>
+
+  
+  <section class="status-card" id="status-card">
+    <div class="status-dot" id="status-dot"></div>
+    <div class="status-info">
+      <span class="status-label" id="status-label">Checking site...</span>
+      <span class="status-url" id="status-url"></span>
+    </div>
+  </section>
+
+  
+  <section class="toggle-section">
+    <div class="toggle-text">
+      <span class="toggle-title">Enable Analysis</span>
+      <span class="toggle-desc" id="toggle-desc">Analyzing reviews on this page</span>
+    </div>
+    <label class="switch" for="enable-toggle" aria-label="Enable VIT Review Lens">
+      <input type="checkbox" id="enable-toggle" />
+      <span class="slider"></span>
+    </label>
+  </section>
+
+  
+  <footer class="popup-footer">
+    <div class="api-status" id="api-status">
+      <span class="api-dot" id="api-dot"></span>
+      <span id="api-text">Checking backend...</span>
+    </div>
+    <span class="version-badge">v1.0.0</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

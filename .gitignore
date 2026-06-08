@@ -1,0 +1,19 @@
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# Model files (too large for GitHub)
+backend/best_model.pth
+backend/model.pth
+backend/vocab.pkl
+
+# HuggingFace cache
+~/.cache/huggingface/
+
+# Mac junk
+.DS_Store
+__MACOSX/
+
+# Logs
+*.log
